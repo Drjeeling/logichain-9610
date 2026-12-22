@@ -172,6 +172,18 @@ async def index():
     return {"msg": "前端未构建，请访问 /api/docs 查看接口"}
 
 
+@app.get("/preview")
+async def preview_page():
+    """报关单预览模式：直接填表即可看到 9610 单证，无需先跑 Agent。"""
+    preview_path = STATIC_DIR.parent / "preview.html"
+    if preview_path.exists():
+        return FileResponse(
+            str(preview_path),
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
+    return {"msg": "preview.html 未找到"}
+
+
 @app.get("/api/health")
 async def health():
     """健康检查。"""

@@ -115,3 +115,12 @@ body.df-open{overflow:hidden;}
   body.df-printing #declFormOverlay .df-sheet::before{display:none;}
   @page{size:A4 portrait;margin:0;}
 }
+
+/* 预览模式：单证内联展示（不占全屏遮罩） */
+#declFormOverlay.df-inline{
+  position:static; inset:auto; display:block; background:none;
+  backdrop-filter:none; overflow:visible;
+}
+#declFormOverlay.df-inline .df-bar{display:none !important;}
+#declFormOverlay.df-inline .df-scroll{padding:0;overflow:visible;}
+#declFormOverlay.df-inline .df-sheet{box-shadow:0 2px 16px rgba(0,0,0,.14);}

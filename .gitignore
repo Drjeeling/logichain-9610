@@ -20,3 +20,7 @@ secrets/
 web/uploads/
 assets/ppt/deck.js
 assets/ppt/package*.json
+
+# 演示录屏与打包产物（体积大，不入库）
+assets/ppt/*.mp4
+智关Agent9610_离线演示版.zip

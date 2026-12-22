@@ -62,14 +62,47 @@ Coordinator（意图路由）
 
 ## 快速开始
 
+### 方式一：双击启动（推荐，无需命令）
+
+仓库根目录提供三平台一键脚本，会自动创建虚拟环境、安装依赖并打开浏览器：
+
+| 系统 | 双击运行 |
+|---|---|
+| Windows | `启动_Windows.bat` |
+| macOS | `启动_Mac.command`（首次需右键 → 打开） |
+| Linux | `启动_Linux.sh` |
+
+前置要求只有 Python 3.10–3.12。Windows 脚本在检测不到 Python 时会尝试用 winget 自动安装。
+详细说明见 [使用说明.txt](使用说明.txt)。
+
+### 方式二：命令行
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements_local.txt
 
-cp .env.example .env   # 填入 DEEPSEEK_API_KEY（不填也能跑，归类置信度封顶 medium）
+cp .env.example .env             # 填入 DEEPSEEK_API_KEY；不填也能跑，但归类置信度封顶 medium
 
-python -m web.api.server   # 打开 http://127.0.0.1:8000
+python -m uvicorn web.api.server:app --host 127.0.0.1 --port 8000
 ```
+
+打开 http://127.0.0.1:8000
+
+> **注意**：必须装全 `requirements_local.txt`，其中 `openai` 用于归类推理链。缺它时系统会按安全策略自动降级（`degraded=true`），A 级场景会被判为 B 级人工复核。
+
+### 方式三：在线体验
+
+`智关Agent9610_离线演示版.html` 是一个自包含的单文件版本，双击即可在浏览器查看完整界面与三个演示场景（内置快照数据，不调用模型接口）。
+
+### 方式四：部署到云端（真实可用版本）
+
+仓库内置 `Dockerfile` 与 `render.yaml`，可直接在 [Render](https://render.com) 上创建 Blueprint 部署：
+
+1. Fork 或关联本仓库
+2. Render → New → Blueprint → 选择本仓库
+3. 在环境变量中填入 `DEEPSEEK_API_KEY`
+4. 部署完成后即可通过公网地址访问完整功能（真实 OCR + LLM 归类）
 
 Web 界面内置四个演示场景：
 

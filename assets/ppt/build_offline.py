@@ -75,6 +75,9 @@ OFFLINE_SHIM = r"""
   function declResponse(init, isXlsx){
     var item = pickDecl(init);
     if (!item) return Promise.resolve(errResponse('未找到对应的清单数据'));
+    // 请求体里的 meta 是最新的分流/风险信息，合并覆盖预生成的旧值
+    var reqMeta = null;
+    try { reqMeta = (JSON.parse((init && init.body) || '{}') || {}).meta || null; } catch(e) {}
     if (isXlsx) {
       if (!item.xlsx_b64) return Promise.resolve(errResponse('该场景没有预置导出文件'));
       var bytes = b64ToBytes(item.xlsx_b64);
@@ -83,7 +86,16 @@ OFFLINE_SHIM = r"""
         headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
       }));
     }
-    return Promise.resolve(jsonResponse({ status: 'ok', payload: item.payload }));
+    var payload = item.payload;
+    if (reqMeta) {
+      var merged = {};
+      var base = payload.meta || {};
+      var k;
+      for (k in base) merged[k] = base[k];
+      for (k in reqMeta) merged[k] = reqMeta[k];
+      payload = Object.assign({}, payload, { meta: merged });
+    }
+    return Promise.resolve(jsonResponse({ status: 'ok', payload: payload }));
   }
 
   function jsonResponse(obj){

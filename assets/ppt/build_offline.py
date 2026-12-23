@@ -42,14 +42,21 @@ appjs = "window.__OFFLINE_IMG__ = " + json.dumps(
     data.get("images", {}), ensure_ascii=False
 ) + ";\n" + appjs
 
-AMAP_STUB = """
-/* 离线演示版：地图桩，不加载高德 SDK */
+MAP_FALLBACK = """
+/* 地图加载失败时的占位提示，不影响其余关务功能 */
 (function(){
-  var Stub = new Proxy(function(){}, {
-    construct: function(){ return new Proxy({}, { get: function(){ return function(){ return {}; }; } }); },
-    get: function(){ return function(){ return {}; }; }
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      var c = document.getElementById('mapContainer');
+      if (c && typeof window.AMap === 'undefined' && !c.innerHTML.trim()) {
+        c.innerHTML = '<div style="height:100%;display:flex;align-items:center;'
+          + 'justify-content:center;padding:24px;text-align:center;color:#7a8899;'
+          + 'font:13px/1.8 \\'Microsoft YaHei\\',sans-serif;">'
+          + '地图需联网加载高德 SDK，当前环境未能连接<br>'
+          + '其余关务功能不受影响</div>';
+      }
+    }, 7000);
   });
-  window.AMap = new Proxy({}, { get: function(){ return Stub; } });
 })();
 """
 
@@ -288,11 +295,23 @@ html = re.sub(
     lambda m: "<style>\n" + css + "\n</style>",
     html,
 )
+# 保留真实高德 SDK：公网部署时地图需正常渲染；
+# file:// 或无网络环境下由 app.js 的 initMap 守卫静默降级
+
+# 已内联的样式与脚本，移除原始外链避免线上 404
 html = re.sub(
-    r'<script src="https://webapi\.amap\.com/maps[^"]*"></script>',
-    lambda m: "<script>" + AMAP_STUB + "</script>",
+    r'<link rel="stylesheet" href="/static/css/form\.css[^"]*">',
+    "",
     html,
 )
+html = re.sub(
+    r'<script src="/static/js/decl_form\.js[^"]*"></script>',
+    "",
+    html,
+)
+
+# 内联空图标，避免浏览器请求 /favicon.ico 产生 404
+html = html.replace("</head>", '<link rel="icon" href="data:,">\n</head>', 1)
 
 if form_css:
     html = html.replace("</head>", "<style>\n" + form_css + "\n</style>\n</head>", 1)
@@ -308,6 +327,7 @@ inline_js = (
     + appjs
     + "\n</script>"
     + ("\n<script>\n" + decljs + "\n</script>" if decljs else "")
+    + "\n<script>\n" + MAP_FALLBACK + "\n</script>"
 )
 html = re.sub(
     r'<script src="/static/js/app\.js[^"]*"></script>',

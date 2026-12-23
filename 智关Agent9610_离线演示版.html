@@ -1840,18 +1840,10 @@ textarea { resize: vertical; }
 .kb-evidence-text { color: var(--text-secondary); flex: 1; }
 
 </style>
-    <link rel="stylesheet" href="/static/css/form.css?v=20261117a">
+    
     <!-- 高德地图 JS API -->
-    <script>
-/* 离线演示版：地图桩，不加载高德 SDK */
-(function(){
-  var Stub = new Proxy(function(){}, {
-    construct: function(){ return new Proxy({}, { get: function(){ return function(){ return {}; }; } }); },
-    get: function(){ return function(){ return {}; }; }
-  });
-  window.AMap = new Proxy({}, { get: function(){ return Stub; } });
-})();
-</script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=8d39dfaf33aaf52311f32c2f5b734811&plugin=AMap.Scale,AMap.ToolBar"></script>
+<link rel="icon" href="data:,">
 <style>
 /* 9610 单证视图（A4）——只作用于 #declFormOverlay，避免影响主界面 */
 #declFormOverlay{
@@ -4312,6 +4304,25 @@ function printDeclForm() {
 }
 
 </script>
-    <script src="/static/js/decl_form.js?v=20261117a"></script>
+<script>
+
+/* 地图加载失败时的占位提示，不影响其余关务功能 */
+(function(){
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      var c = document.getElementById('mapContainer');
+      if (c && typeof window.AMap === 'undefined' && !c.innerHTML.trim()) {
+        c.innerHTML = '<div style="height:100%;display:flex;align-items:center;'
+          + 'justify-content:center;padding:24px;text-align:center;color:#7a8899;'
+          + 'font:13px/1.8 \'Microsoft YaHei\',sans-serif;">'
+          + '地图需联网加载高德 SDK，当前环境未能连接<br>'
+          + '其余关务功能不受影响</div>';
+      }
+    }, 7000);
+  });
+})();
+
+</script>
+    
 </body>
 </html>

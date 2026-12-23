@@ -988,7 +988,7 @@ textarea { resize: vertical; }
 }
 .sc-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 6px;
@@ -997,6 +997,8 @@ textarea { resize: vertical; }
   font-size: 12px;
   font-weight: 700;
   color: var(--text-primary);
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 .sc-risk {
   font-size: 9px;
@@ -1006,7 +1008,11 @@ textarea { resize: vertical; }
   border: 1px solid rgba(255, 84, 112, 0.4);
   border-radius: 3px;
   padding: 2px 6px;
-  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.5;
+  text-align: right;
 }
 .sc-thumb-wrap {
   display: block;
